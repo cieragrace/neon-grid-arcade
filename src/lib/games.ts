@@ -71,7 +71,7 @@ export const GAMES: GameDefinition[] = [
     slug: "breakout",
     title: "Breakout",
     tagline: "Bring the whole wall down.",
-    status: "planned",
+    status: "live",
     accent: "magenta",
     tech: "Vector reflection + particles",
     branch: "feat/game-breakout",
