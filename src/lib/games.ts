@@ -80,7 +80,7 @@ export const GAMES: GameDefinition[] = [
     slug: "simon",
     title: "Simon",
     tagline: "Repeat after the machine.",
-    status: "planned",
+    status: "live",
     accent: "cyan",
     tech: "Web Audio API oscillators",
     branch: "feat/game-simon",
