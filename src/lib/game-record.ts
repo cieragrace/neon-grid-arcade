@@ -62,6 +62,59 @@ export function createRecordStore(key: string): RecordStore {
   };
 }
 
+/**
+ * A single persisted high score, for cabinets that keep a number rather than
+ * a win/loss tally. Snapshots are strings for the same referential-stability
+ * reason as above.
+ */
+export interface ScoreStore {
+  subscribe: (onChange: () => void) => () => void;
+  getSnapshot: () => string;
+  getServerSnapshot: () => string;
+  /** Stores `value` only if it beats what's already there. Returns true if so. */
+  submit: (value: number) => boolean;
+}
+
+export function createScoreStore(key: string): ScoreStore {
+  const listeners = new Set<() => void>();
+
+  const read = (): number => {
+    try {
+      const raw = window.localStorage.getItem(key);
+      const parsed = raw === null ? 0 : Number.parseInt(raw, 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    } catch {
+      return 0;
+    }
+  };
+
+  return {
+    subscribe(onChange) {
+      listeners.add(onChange);
+      return () => listeners.delete(onChange);
+    },
+
+    getSnapshot() {
+      return String(read());
+    },
+
+    getServerSnapshot() {
+      return "0";
+    },
+
+    submit(value) {
+      if (value <= read()) return false;
+      try {
+        window.localStorage.setItem(key, String(value));
+      } catch {
+        // Non-fatal — the score just won't survive a reload.
+      }
+      listeners.forEach((listener) => listener());
+      return true;
+    },
+  };
+}
+
 export function parseRecord(json: string): GameRecord {
   try {
     const parsed = JSON.parse(json) as Partial<GameRecord>;
