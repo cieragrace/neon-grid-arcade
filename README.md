@@ -99,7 +99,7 @@ npm run lint
 | Tic Tac Toe | ✅ Live | Minimax with alpha-beta pruning |
 | Snake       | ✅ Live | `requestAnimationFrame` loop    |
 | Pong        | Planned | Canvas 2D + collision physics   |
-| Breakout    | Planned | Vector reflection + particles   |
+| Breakout    | ✅ Live | Vector reflection + particles   |
 | Simon       | Planned | Web Audio API oscillators       |
 
 ---
