@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Neon Grid Arcade
 
-## Getting Started
+A synthwave arcade of browser games, built from scratch — no game engines, no
+canvas libraries, no UI kit. Each cabinet is hand-written TypeScript.
 
-First, run the development server:
+**Live:** _not yet deployed_
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Why this exists
+
+Most portfolio pieces are one idea, shipped once, then frozen. This one is a
+hall that grows: the hub is a permanent shell, and every game arrives as its
+own self-contained cabinet. That constraint is the interesting part — it forces
+a plugin-shaped architecture instead of five one-off pages.
+
+## Stack
+
+| Layer     | Choice                               |
+| --------- | ------------------------------------ |
+| Framework | Next.js 16 (App Router, Turbopack)   |
+| Language  | TypeScript, strict                   |
+| Styling   | Tailwind CSS v4 (CSS-first `@theme`) |
+| Rendering | Static — the hub prerenders          |
+| Deploy    | Vercel                               |
+
+The synthwave scene — sun, wireframe range, scrolling perspective grid — is
+pure CSS and inline SVG. No canvas, no per-frame JavaScript, so it costs
+essentially nothing to run behind every page.
+
+## Architecture
+
+The whole thing hangs off one registry:
+
+```
+src/
+├── lib/games.ts              # cabinet registry — the source of truth
+├── components/
+│   ├── SynthwaveScene.tsx    # the backdrop (CSS + SVG only)
+│   ├── CRTOverlay.tsx        # scanlines, refresh sweep, flicker
+│   ├── CabinetCard.tsx       # one cabinet on the hub
+│   └── CabinetArt.tsx        # per-game screen art, keyed by slug
+└── app/
+    ├── page.tsx              # the hub
+    └── games/<slug>/         # one folder per game
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Adding a game means:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Append an entry to `GAMES` in `src/lib/games.ts`
+2. Append its art to the `ART` map in `src/components/CabinetArt.tsx`
+3. Create `src/app/games/<slug>/`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Both shared files are **append-only** by design. Two game branches developed in
+parallel touch different lines, so they merge without conflict — the reason the
+registry exists at all rather than hardcoding cards into the hub.
 
-## Learn More
+## Branch workflow
 
-To learn more about Next.js, take a look at the following resources:
+`main` holds the arcade shell. Every game is built and reviewed on its own
+branch, then merged:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+main
+├── feat/game-tic-tac-toe
+├── feat/game-snake
+├── feat/game-pong
+├── feat/game-breakout
+└── feat/game-simon
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Each branch is scoped to exactly one cabinet: game logic, its route, its
+registry entry. Nothing else.
 
-## Deploy on Vercel
+## Accessibility
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Not an afterthought — games are notoriously bad at this:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Every game is fully keyboard playable
+- Board state is exposed to screen readers, not just drawn
+- `prefers-reduced-motion` stops the grid scroll, sun drift and CRT flicker
+- Focus rings are tuned for a dark neon background rather than removed
+
+## Running it
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint
+```
+
+## Cabinet status
+
+| Game        | Status  | The interesting bit             |
+| ----------- | ------- | ------------------------------- |
+| Tic Tac Toe | Planned | Minimax with alpha-beta pruning |
+| Snake       | Planned | `requestAnimationFrame` loop    |
+| Pong        | Planned | Canvas 2D + collision physics   |
+| Breakout    | Planned | Vector reflection + particles   |
+| Simon       | Planned | Web Audio API oscillators       |
+
+---
+
+Built by Ciera Muniz.
