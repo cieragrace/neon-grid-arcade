@@ -44,7 +44,7 @@ export const GAMES: GameDefinition[] = [
     slug: "tic-tac-toe",
     title: "Tic Tac Toe",
     tagline: "Beat the grid. You can't.",
-    status: "planned",
+    status: "live",
     accent: "pink",
     tech: "Minimax w/ alpha-beta pruning",
     branch: "feat/game-tic-tac-toe",
