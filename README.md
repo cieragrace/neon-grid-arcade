@@ -74,6 +74,34 @@ main
 Each branch is scoped to exactly one cabinet: game logic, its route, its
 registry entry. Nothing else.
 
+## Shipped from the terminal
+
+The whole loop runs on the command line — branch, PR, merge, deploy. No
+dashboards, no drag-and-drop. That's deliberate: the tooling and deploy side of
+the job is where I'm actively building depth, so this repo is where that
+practice lives rather than something I read about.
+
+```bash
+git switch -c feat/game-pong        # one branch per cabinet
+gh pr create --fill                 # review surface, even solo
+git merge --no-ff feat/game-pong    # keep the branch visible in history
+vercel deploy --prod                # ship it
+```
+
+What that buys, beyond the practice:
+
+- **History you can read.** `--no-ff` keeps every cabinet a distinct merge
+  bubble instead of a flat line of commits.
+- **Merge conflicts are a design signal.** The registry never conflicts because
+  it's append-only. The README status table conflicts every single time,
+  because those rows sit on adjacent lines — a small, honest reminder that
+  "merges cleanly" is an architectural property, not luck.
+- **Verification before the merge, not after.** Each cabinet is proven twice:
+  its pure engine is driven headlessly over long runs to assert invariants
+  (no NaN, no escaped ball, no runaway speed), and the browser half is played
+  by a scripted autopilot. Simon's a11y claim is proven by an autopilot that
+  plays from the screen-reader announcements alone.
+
 ## Accessibility
 
 Not an afterthought — games are notoriously bad at this:
@@ -94,13 +122,13 @@ npm run lint
 
 ## Cabinet status
 
-| Game        | Status  | The interesting bit             |
-| ----------- | ------- | ------------------------------- |
-| Tic Tac Toe | ✅ Live | Minimax with alpha-beta pruning |
-| Snake       | ✅ Live | `requestAnimationFrame` loop    |
+| Game        | Status  | The interesting bit               |
+| ----------- | ------- | --------------------------------- |
+| Tic Tac Toe | ✅ Live | Minimax with alpha-beta pruning   |
+| Snake       | ✅ Live | `requestAnimationFrame` loop      |
 | Pong        | ✅ Live | Canvas 2D, fixed-timestep physics |
-| Breakout    | ✅ Live | Vector reflection + particles   |
-| Simon       | ✅ Live | Web Audio API oscillators       |
+| Breakout    | ✅ Live | Vector reflection + particles     |
+| Simon       | ✅ Live | Web Audio API oscillators         |
 
 ---
 
