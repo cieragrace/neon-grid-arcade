@@ -100,7 +100,7 @@ npm run lint
 | Snake       | ✅ Live | `requestAnimationFrame` loop    |
 | Pong        | ✅ Live | Canvas 2D, fixed-timestep physics |
 | Breakout    | ✅ Live | Vector reflection + particles   |
-| Simon       | Planned | Web Audio API oscillators       |
+| Simon       | ✅ Live | Web Audio API oscillators       |
 
 ---
 
