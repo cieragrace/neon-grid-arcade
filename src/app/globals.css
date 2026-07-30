@@ -1,26 +1,194 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   NEON GRID ARCADE — design tokens
+   Palette lifted from classic outrun/synthwave key art: a violet void, a
+   gold-to-magenta sunset, and cyan wireframe geometry.
+   ========================================================================== */
+
+@theme {
+  /* Backdrop, darkest to lightest */
+  --color-void: #07030f;
+  --color-abyss: #12062b;
+  --color-deep: #1e0a3c;
+  --color-violet: #2a0f4d;
+
+  /* Neon foreground */
+  --color-neon-pink: #ff2a6d;
+  --color-neon-magenta: #b026ff;
+  --color-neon-cyan: #05d9e8;
+  --color-neon-mint: #4deeea;
+  --color-neon-gold: #ffb627;
+  --color-neon-sunset: #ff6c11;
+
+  /* Text */
+  --color-ink: #f4eaff;
+  --color-ink-dim: #b39ad6;
+
+  --font-display: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-arcade: var(--font-press-start), ui-monospace, monospace;
+  --font-body: var(--font-rajdhani), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+html {
+  color-scheme: dark;
+  background-color: var(--color-void);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* No background on <body>: the SynthwaveScene sits at z-index -10, and an
+   opaque body background would paint straight over it. <html> carries the
+   canvas color instead, which paints behind negative z-index content. */
+body {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* Keyboard focus needs to survive on a dark neon background. */
+:focus-visible {
+  outline: 2px solid var(--color-neon-cyan);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Neon utilities
+   -------------------------------------------------------------------------- */
+
+/* Text glow. `currentColor` means one class works for any neon color —
+   set the color with a normal Tailwind text-* utility. */
+.text-glow {
+  text-shadow:
+    0 0 4px currentColor,
+    0 0 14px currentColor,
+    0 0 36px currentColor;
+}
+.text-glow-soft {
+  text-shadow:
+    0 0 6px currentColor,
+    0 0 22px currentColor;
+}
+
+/* Border/box glow, driven by a --glow custom property so callers pick the hue:
+   <div className="box-glow" style={{ "--glow": "var(--color-neon-cyan)" }} /> */
+.box-glow {
+  --glow: var(--color-neon-cyan);
+  box-shadow:
+    0 0 6px var(--glow),
+    0 0 22px color-mix(in oklab, var(--glow) 55%, transparent),
+    inset 0 0 14px color-mix(in oklab, var(--glow) 20%, transparent);
+}
+.box-glow-lg {
+  --glow: var(--color-neon-cyan);
+  box-shadow:
+    0 0 10px var(--glow),
+    0 0 40px color-mix(in oklab, var(--glow) 65%, transparent),
+    inset 0 0 22px color-mix(in oklab, var(--glow) 26%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Animations
+   -------------------------------------------------------------------------- */
+
+@keyframes grid-scroll {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    /* One full tile of the grid, so the loop is seamless. */
+    background-position-y: 60px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes sun-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.72;
+  }
+  96% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes scanline-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-grid-scroll {
+  animation: grid-scroll 1.6s linear infinite;
+}
+.animate-sun-drift {
+  animation: sun-drift 7s ease-in-out infinite;
+}
+.animate-flicker {
+  animation: flicker 6s linear infinite;
+}
+.animate-scanline-sweep {
+  animation: scanline-sweep 7s linear infinite;
+}
+.animate-pulse-glow {
+  animation: pulse-glow 2.6s ease-in-out infinite;
+}
+.animate-star-twinkle {
+  animation: star-twinkle 4s ease-in-out infinite;
+}
+
+/* Respect the OS setting — the scene still reads fine as a still frame. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
