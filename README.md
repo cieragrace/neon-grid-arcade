@@ -5,6 +5,8 @@ canvas libraries, no UI kit. Each cabinet is hand-written TypeScript.
 
 **Live:** _not yet deployed_
 
+![The Neon Grid Arcade hub](docs/screenshots/hub.png)
+
 ---
 
 ## Why this exists
@@ -94,7 +96,7 @@ npm run lint
 
 | Game        | Status  | The interesting bit             |
 | ----------- | ------- | ------------------------------- |
-| Tic Tac Toe | Planned | Minimax with alpha-beta pruning |
+| Tic Tac Toe | ✅ Live | Minimax with alpha-beta pruning |
 | Snake       | Planned | `requestAnimationFrame` loop    |
 | Pong        | Planned | Canvas 2D + collision physics   |
 | Breakout    | Planned | Vector reflection + particles   |
