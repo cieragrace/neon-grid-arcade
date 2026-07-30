@@ -62,7 +62,7 @@ export const GAMES: GameDefinition[] = [
     slug: "pong",
     title: "Pong",
     tagline: "The one that started it all.",
-    status: "planned",
+    status: "live",
     accent: "gold",
     tech: "Canvas 2D + collision physics",
     branch: "feat/game-pong",
