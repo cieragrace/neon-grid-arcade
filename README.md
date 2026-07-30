@@ -3,7 +3,7 @@
 A synthwave arcade of browser games, built from scratch — no game engines, no
 canvas libraries, no UI kit. Each cabinet is hand-written TypeScript.
 
-**Live:** _not yet deployed_
+**Live:** <https://neon-grid-arcade.vercel.app>
 
 ![The Neon Grid Arcade hub](docs/screenshots/hub.png)
 
