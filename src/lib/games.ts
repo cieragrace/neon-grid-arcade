@@ -53,7 +53,7 @@ export const GAMES: GameDefinition[] = [
     slug: "snake",
     title: "Snake",
     tagline: "Chase the pellet. Don't bite.",
-    status: "planned",
+    status: "live",
     accent: "cyan",
     tech: "requestAnimationFrame game loop",
     branch: "feat/game-snake",
