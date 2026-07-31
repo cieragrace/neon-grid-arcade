@@ -84,9 +84,15 @@ practice lives rather than something I read about.
 ```bash
 git switch -c feat/game-pong        # one branch per cabinet
 gh pr create --fill                 # review surface, even solo
+                                    # -> Vercel builds a preview URL for the PR
 git merge --no-ff feat/game-pong    # keep the branch visible in history
-vercel deploy --prod                # ship it
+git push origin main                # -> production deploy fires from the push
 ```
+
+The repo is wired to Vercel over Git, so `main` deploys itself and every PR
+gets its own preview URL. That matters more here than on a normal project:
+each cabinet arrives on its own branch, so each one is playable at a real URL
+before it's allowed onto `main`.
 
 What that buys, beyond the practice:
 
