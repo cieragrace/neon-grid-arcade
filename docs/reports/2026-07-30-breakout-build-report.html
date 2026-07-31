@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neon Grid Arcade Build Report — Breakout — July 30, 2026</title>
+<style>
+  :root {
+    --ink: #17202b;
+    --navy: #24104a;
+    --gold: #9b1fd6;
+    --pop: #17b9c9;
+    --paper: #ffffff;
+    --soft: #f3f0fa;
+    --line: #ddd6ea;
+    --muted: #5c6672;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink); background: var(--paper);
+    font-size: 10.5pt; line-height: 1.5;
+  }
+  .page { padding: 48px 56px; }
+  header.masthead {
+    background: var(--navy); color: #fff;
+    padding: 44px 56px 36px;
+  }
+  .masthead .kicker { text-transform: uppercase; letter-spacing: 3px; font-size: 8.5pt; color: #62e5f0; font-weight: 600; }
+  .masthead h1 { font-size: 26pt; font-weight: 700; margin: 6px 0 4px; }
+  .masthead .sub { font-size: 11pt; color: #cdc4e4; }
+  .stats { display: flex; gap: 14px; margin: 26px 0 6px; }
+  .stat {
+    flex: 1; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .stat .n { font-size: 17pt; font-weight: 700; color: #62e5f0; }
+  .stat .l { font-size: 8pt; text-transform: uppercase; letter-spacing: 1.2px; color: #cdc4e4; }
+  h2 {
+    font-size: 14pt; color: var(--navy); margin: 26px 0 10px;
+    padding-bottom: 6px; border-bottom: 2px solid var(--gold);
+  }
+  h3 { font-size: 11pt; color: var(--navy); margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ul { margin: 4px 0 10px 18px; }
+  li { margin: 2.5px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 9.5pt; }
+  th { background: var(--soft); text-align: left; padding: 7px 10px; border-bottom: 2px solid var(--line); font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1px; color: var(--navy); }
+  td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .pill { display: inline-block; border-radius: 10px; padding: 1px 8px; font-size: 8pt; font-weight: 600; }
+  .pill.high { background: #f6e3e1; color: #8c2f26; }
+  .pill.fixed { background: #e3efe4; color: #2c5f34; }
+  .two-col { display: flex; gap: 28px; }
+  .two-col > div { flex: 1; }
+  .note { color: var(--muted); font-size: 9pt; }
+  code { font-family: 'SF Mono', Menlo, monospace; font-size: 8.5pt; background: var(--soft); padding: 1px 4px; border-radius: 3px; }
+  footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 8.5pt; display: flex; justify-content: space-between; }
+  .avoid-break { break-inside: avoid; }
+  @page { size: Letter; margin: 0; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="kicker">Neon Grid Arcade · Internal Build Report</div>
+  <h1>Breakout, Built By Hand</h1>
+  <div class="sub">July 30, 2026 · branch <b>feat/game-breakout</b> · commit 99604db · pushed, open as PR #3</div>
+  <div class="stats">
+    <div class="stat"><div class="n">+1,901</div><div class="l">Lines added</div></div>
+    <div class="stat"><div class="n">5</div><div class="l">Files changed</div></div>
+    <div class="stat"><div class="n">4</div><div class="l">Level layouts</div></div>
+    <div class="stat"><div class="n">4</div><div class="l">Power-ups</div></div>
+    <div class="stat"><div class="n">1/1</div><div class="l">Bugs found &amp; fixed</div></div>
+  </div>
+</header>
+
+<div class="page">
+
+<h2>What happened</h2>
+<p>The fifth arcade cabinet was built end to end: a pure rules-and-physics engine, a canvas component that owns the clock and the pixels, and a route. It follows the repo's own house rules — branched off <code>main</code> so it merges independently of the open Pong PR, registry entry flipped rather than reordered, no game engine or physics library, nothing touched outside the cabinet. Scope was agreed up front as core plus power-ups. Lint, TypeScript and a production build all pass, and the route prerenders. Verification was done twice over: the engine driven headlessly across long runs with invariant assertions, then the real page played in a browser by keyboard, by pointer, and under reduced motion.</p>
+
+<h2>Shipped, by area</h2>
+
+<div class="two-col">
+<div>
+<h3>Physics &amp; collision</h3>
+<ul>
+  <li>Exact circle-vs-rectangle test resolved along the vector from the rectangle's nearest point to the ball's centre — brick faces and brick corners come out of one expression, with no axis-snapping on a corner clip</li>
+  <li>Self-subdividing timestep: <code>step()</code> measures the fastest ball and splits its own dt until nothing can cross a collidable in one step, so tunnelling is impossible by construction rather than by a lucky frame rate</li>
+  <li>Grid-indexed bricks — only the cells the ball's bounding box touches are tested, never all sixty</li>
+  <li>Paddle is an aiming device, not a mirror: landing position sets the outgoing angle, with a little english from the paddle's own motion, renormalised so english changes direction and not pace</li>
+  <li>Guard against a ball settling into a near-horizontal skate between the walls</li>
+</ul>
+
+<h3>Levels &amp; bricks</h3>
+<ul>
+  <li>Layouts written as text, one character per cell (<code>.</code> empty, <code>1</code>–<code>3</code> durability, <code>X</code> unbreakable) — readable enough to tune at a glance</li>
+  <li>Four layouts (Warm Up, Pyramid, Fortress, Gauntlet), then the list cycles with ball speed ramping and flattening, so it is endless rather than impossible</li>
+  <li>Damage renders as a drained fill, so a cracked 3-brick keeps its colour instead of impersonating a lower tier</li>
+  <li>Visual gaps are a draw-time inset only; the grid the physics sees is gapless, so there is no seam to slip through</li>
+</ul>
+</div>
+
+<div>
+<h3>Power-ups &amp; scoring</h3>
+<ul>
+  <li>Destroyed bricks can drop wide paddle, multiball, slow motion or extra life; extra lives deliberately weighted rarest</li>
+  <li>Multiball carries a ball array through the whole engine, capped, with collision resolved per ball</li>
+  <li>Slow motion scales the ball's time only, so paddle response stays crisp</li>
+  <li>Combo multiplier builds as bricks fall and resets when the ball touches the paddle; level-clear bonus scales with depth</li>
+  <li>High score persisted through the shared <code>createScoreStore</code>, verified surviving a reload</li>
+</ul>
+
+<h3>Presentation &amp; accessibility</h3>
+<ul>
+  <li>Simulation lives in a ref; only a nine-field HUD slice reaches React, so 120Hz physics does not become 120 renders a second</li>
+  <li>Particle shatter on every break, drawn behind the live pieces, compacted in place rather than reallocated each frame</li>
+  <li>Fully keyboard playable: Space launches and pauses, arrows or A/D steer, P pauses; pointer and touch drag also supported</li>
+  <li><code>role="status"</code> region carries score, level, lives, bricks left and the multiplier, so the board is not merely drawn</li>
+  <li><code>prefers-reduced-motion</code> drops glow, particles and trails while keeping all gameplay motion</li>
+  <li>Hidden tab and lost window both pause rather than playing on without a player</li>
+</ul>
+</div>
+</div>
+
+<h2>Review &amp; hardening</h2>
+<p>The engine was driven headlessly over long auto-played runs asserting no NaN, no ball escaping the field, no runaway speed and no near-horizontal lock, across several deterministic seeds. The browser half was then played through a scripted autopilot that reads the ball off the canvas. Two real defects surfaced; both are fixed.</p>
+
+<table class="avoid-break">
+  <tr><th>Finding</th><th>Why it mattered</th><th>Status</th></tr>
+  <tr><td>A ball resting exactly tangent to a surface counted as a collision</td><td>Every paddle bounce fired a phantom second contact on the next frame, wiping the combo — the multiplier could never climb past 1</td><td><span class="pill fixed">FIXED</span></td></tr>
+  <tr><td>Lives rendered one dot each, uncapped</td><td>Extra-life drops pushed runs to five or more lives and the dot row ran past its column</td><td><span class="pill fixed">FIXED</span></td></tr>
+</table>
+<p class="note">Two further alarms were chased and dismissed as measurement artefacts rather than defects: a ball that appeared to die instantly on launch was tool round-trip latency, not the game clock (browser 3.13s to first miss against the engine's 3.07s), and an auto-player that seemed unable to reach the wall turned out to be a perfect tracker returning every ball dead straight, carving one channel and looping ceiling-to-paddle forever. The test harness got the wobble, not the engine.</p>
+
+<div class="avoid-break">
+<h2>Deliberately not built (on the roadmap)</h2>
+<table>
+  <tr><th>Item</th><th>Priority</th></tr>
+  <tr><td>Ball speed and feel tuning — physics is verified correct, but level 1 may play a touch slow and that is a judgement only the owner can make</td><td>High</td></tr>
+  <tr><td>Deploy the arcade to Vercel — the whole project is still local plus GitHub</td><td>High</td></tr>
+  <tr><td>Hub screenshot refresh; skipped on purpose because it is binary and both open PRs would want to touch it</td><td>Medium</td></tr>
+  <tr><td>An in-repo test suite — this session's verification ran as throwaway scripts outside the project</td><td>Medium</td></tr>
+  <tr><td>Sound (Web Audio), which the Simon cabinet will need anyway</td><td>Low</td></tr>
+  <tr><td>On-screen touch controls beyond drag</td><td>Low</td></tr>
+</table>
+</div>
+
+<h2>Paper trail</h2>
+<ul>
+  <li><code>src/lib/breakout.ts</code> — the engine: pure functions over immutable state, no React, no timers</li>
+  <li><code>src/components/games/BreakoutBoard.tsx</code> — the clock, the canvas, the particles, the chrome</li>
+  <li><code>src/app/games/breakout/page.tsx</code> — route, wrapping the shared <code>GameShell</code></li>
+  <li><code>AGENTS.md</code> — the house rules this branch was built against; read, followed, not modified</li>
+  <li>Pull request #3 — <code>github.com/cieragrace/neon-grid-arcade/pull/3</code></li>
+</ul>
+
+<footer>
+  <span>neon-grid-arcade · github.com/cieragrace/neon-grid-arcade · feat/game-breakout @ 99604db</span>
+  <span>Report generated July 30, 2026</span>
+</footer>
+
+</div>
+</body>
+</html>
